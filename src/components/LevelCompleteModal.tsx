@@ -42,7 +42,7 @@ export function LevelCompleteModal({
       aria-modal="true"
       aria-labelledby="level-complete-heading"
     >
-      <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div className="pb-safe relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8">
         <button
           type="button"
           onClick={onClose}

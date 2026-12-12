@@ -10,6 +10,7 @@ interface HouseCardProps {
   isAlarmShaking: boolean;
   isHinted: boolean;
   justLooted: boolean;
+  isRobberHere?: boolean;
   onSelect: (index: number) => void;
 }
 
@@ -101,6 +102,7 @@ export function HouseCard({
   isAlarmShaking,
   isHinted,
   justLooted,
+  isRobberHere = false,
   onSelect
 }: HouseCardProps) {
   const tier = getLootTier(amount);
@@ -124,12 +126,12 @@ export function HouseCard({
   const tierLabel = tier === 'gold' ? 'Gold' : tier === 'cash' ? 'Cash' : 'Coins';
 
   return (
-    <div className={`relative flex flex-col items-center select-none ${isAlarmShaking ? 'animate-alarm-shake' : ''}`}>
+    <div className={`relative flex w-full flex-col items-center select-none ${isAlarmShaking ? 'animate-alarm-shake' : ''}`}>
       {/* Floating +Loot Animation */}
       {justLooted && (
         <div
           aria-hidden="true"
-          className="animate-float-loot pointer-events-none absolute -top-7 z-30 font-mono-num text-base font-bold text-emerald-600 dark:text-emerald-400"
+          className="animate-float-loot pointer-events-none absolute -top-6 z-30 font-mono-num text-base font-bold text-emerald-600 dark:text-emerald-400"
         >
           +${amount}
         </div>
@@ -142,20 +144,22 @@ export function HouseCard({
         aria-label={`House ${index + 1}, loot value $${amount} (${tierLabel}). ${
           isRobbed ? 'Looted. Click to undo.' : isAdjacentLocked ? 'Locked by adjacent house alarm.' : 'Click to rob.'
         }`}
-        className={`group relative flex w-full min-w-[108px] max-w-[138px] flex-col items-center rounded-xl p-2 transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+        className={`group relative flex min-h-[44px] w-full max-w-[180px] flex-col items-center rounded-xl p-1.5 transition-transform duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:p-2 ${
           isRobbed
-            ? '-translate-y-1 bg-emerald-500/10 ring-2 ring-emerald-500 dark:bg-emerald-500/15'
+            ? '-translate-y-0.5 bg-emerald-500/10 ring-2 ring-emerald-500 dark:bg-emerald-500/15'
             : isAdjacentLocked
               ? 'cursor-not-allowed bg-rose-500/5 opacity-85 ring-1 ring-rose-400/70 dark:ring-rose-700'
               : isHinted
-                ? '-translate-y-1 bg-amber-500/10 ring-2 ring-amber-500 hover:-translate-y-2'
-                : 'cursor-pointer hover:-translate-y-1.5'
+                ? '-translate-y-0.5 bg-amber-500/10 ring-2 ring-amber-500 hover:-translate-y-1.5'
+                : 'cursor-pointer hover:-translate-y-1'
         }`}
       >
         {/* Top House Identifier */}
         <div className="mb-1 flex w-full items-center justify-between px-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-          <span className="font-mono-num">H{index + 1}</span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">{tierLabel}</span>
+          <span className="font-mono-num font-semibold">H{index + 1}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            {isRobberHere ? 'Robber' : tierLabel}
+          </span>
         </div>
 
         {/* Architectural House SVG */}

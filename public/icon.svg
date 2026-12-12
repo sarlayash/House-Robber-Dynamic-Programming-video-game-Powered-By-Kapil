@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="6"/>
+  <!-- Stylized House Silhouette -->
+  <path d="M96 238 L256 106 L416 238 L392 254 L256 142 L120 254 Z" fill="#F59E0B"/>
+  <path d="M132 238 L256 136 L380 238 V396 H132 Z" fill="#1E293B" stroke="#F59E0B" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Gold Vault Window -->
+  <rect x="168" y="256" width="110" height="88" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="6"/>
+  <!-- Gold Coin / Bullion Stack -->
+  <ellipse cx="223" cy="322" rx="34" ry="11" fill="#B45309"/>
+  <ellipse cx="223" cy="308" rx="34" ry="11" fill="#F59E0B"/>
+  <ellipse cx="223" cy="294" rx="34" ry="11" fill="#FDE68A"/>
+  <!-- Door -->
+  <rect x="304" y="268" width="48" height="128" rx="8" fill="#D97706"/>
+  <circle cx="318" cy="332" r="6" fill="#0F172A"/>
+</svg>

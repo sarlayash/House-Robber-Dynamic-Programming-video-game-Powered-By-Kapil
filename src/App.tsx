@@ -23,6 +23,8 @@ import { HouseCard } from './components/HouseCard';
 import { LevelCompleteModal } from './components/LevelCompleteModal';
 import { LevelMapView } from './components/LevelMapView';
 import { LoginScreen } from './components/LoginScreen';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { RobberSprite } from './components/RobberSprite';
 import { GAME_LEVELS, TOTAL_POSSIBLE_XP, solveHouseRobber } from './data/levels';
 import { AppView, LearnerProfile, ThemeMode } from './types/game';
@@ -422,8 +424,9 @@ export default function App() {
   const isCurrentLevelSolved = Boolean(activeProfile.completedLevels[currentLevel.id]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-[100dvh] flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <ConfettiCanvas trigger={confettiTrigger} />
+      <OfflineIndicator />
 
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -490,9 +493,9 @@ export default function App() {
 
       {/* Workspace HUD & Live Telemetry Strip */}
       <div className="border-b border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900/50">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3 text-xs">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs sm:gap-4 sm:px-6">
           {/* Learner Profile, Level, XP & Real Date/Time */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 dark:text-slate-300">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-600 dark:text-slate-300 sm:gap-x-3">
             <span className="font-semibold text-slate-900 dark:text-slate-100">{activeProfile.name}</span>
             <span aria-hidden="true">·</span>
             <span>
@@ -512,28 +515,32 @@ export default function App() {
             <span className="font-mono-num text-slate-600 dark:text-slate-400">{formattedNow}</span>
           </div>
 
-          {/* Utility Controls: Sound, Theme, Reset Profile */}
+          {/* Utility Controls: Install App, Sound, Theme, Reset Profile */}
           <div className="flex flex-wrap items-center gap-2">
+            <PWAInstallButton />
+
             <button
               type="button"
               onClick={handleToggleSound}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              aria-label={appState.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {appState.soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              <span>{appState.soundEnabled ? 'Sound On' : 'Muted'}</span>
+              <span className="hidden sm:inline">{appState.soundEnabled ? 'Sound On' : 'Muted'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleToggleTheme}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              aria-label={appState.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {appState.theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5 text-amber-400" />
               ) : (
                 <Moon className="h-3.5 w-3.5" />
               )}
-              <span>{appState.theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
+              <span className="hidden sm:inline">{appState.theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
             </button>
 
             {confirmingProfileReset ? (
@@ -541,14 +548,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleResetProfile}
-                  className="whitespace-nowrap rounded-lg bg-rose-600 px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-rose-700"
+                  className="min-h-[38px] whitespace-nowrap rounded-lg bg-rose-600 px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-rose-700"
                 >
                   Confirm Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmingProfileReset(false)}
-                  className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="min-h-[38px] whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   Cancel
                 </button>
@@ -557,7 +564,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setConfirmingProfileReset(true)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset Profile</span>
@@ -568,7 +575,7 @@ export default function App() {
       </div>
 
       {/* Main Content Area */}
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pb-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-8 sm:px-6 sm:pb-10">
         {view === 'levels' && (
           <LevelMapView profile={activeProfile} onSelectLevel={handleJumpToLevel} />
         )}
@@ -664,48 +671,67 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Synchronized Scrollable Street Track (Houses + Robber Sidewalk) */}
-                <div className="overflow-x-auto pb-2">
+                {/* Mobile & Tablet Zero-Crop Grid (< 1024px) */}
+                <div className="grid grid-cols-2 gap-2.5 pb-3 sm:grid-cols-3 md:grid-cols-4 lg:hidden">
+                  {currentLevel.houses.map((amount, idx) => {
+                    const isRobbed = selectedIndices.includes(idx);
+                    const isAdjacentLocked =
+                      !isRobbed &&
+                      selectedIndices.some((picked) => Math.abs(picked - idx) === 1);
+
+                    return (
+                      <div key={`mobile-${currentLevel.id}-${idx}`} className="flex justify-center">
+                        <HouseCard
+                          index={idx}
+                          amount={amount}
+                          isRobbed={isRobbed}
+                          isAdjacentLocked={isAdjacentLocked}
+                          isAlarmShaking={shakingHouseIndex === idx}
+                          isHinted={hintedIndex === idx}
+                          justLooted={justLootedIndex === idx}
+                          isRobberHere={lastVisitedIndex === idx}
+                          onSelect={handleHouseClick}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Panoramic Street Row (>= 1024px) */}
+                <div className="hidden lg:block">
                   <div
-                    className="mx-auto w-full"
+                    className="grid items-end gap-2"
                     style={{
-                      minWidth: `${currentLevel.houses.length * 114}px`
+                      gridTemplateColumns: `repeat(${currentLevel.houses.length}, minmax(0, 1fr))`
                     }}
                   >
-                    <div
-                      className="grid items-end gap-2 sm:gap-3"
-                      style={{
-                        gridTemplateColumns: `repeat(${currentLevel.houses.length}, minmax(0, 1fr))`
-                      }}
-                    >
-                      {currentLevel.houses.map((amount, idx) => {
-                        const isRobbed = selectedIndices.includes(idx);
-                        const isAdjacentLocked =
-                          !isRobbed &&
-                          selectedIndices.some((picked) => Math.abs(picked - idx) === 1);
+                    {currentLevel.houses.map((amount, idx) => {
+                      const isRobbed = selectedIndices.includes(idx);
+                      const isAdjacentLocked =
+                        !isRobbed &&
+                        selectedIndices.some((picked) => Math.abs(picked - idx) === 1);
 
-                        return (
-                          <HouseCard
-                            key={`${currentLevel.id}-${idx}`}
-                            index={idx}
-                            amount={amount}
-                            isRobbed={isRobbed}
-                            isAdjacentLocked={isAdjacentLocked}
-                            isAlarmShaking={shakingHouseIndex === idx}
-                            isHinted={hintedIndex === idx}
-                            justLooted={justLootedIndex === idx}
-                            onSelect={handleHouseClick}
-                          />
-                        );
-                      })}
-                    </div>
-
-                    <RobberSprite
-                      currentLoot={currentLoot}
-                      houseCount={currentLevel.houses.length}
-                      activeHouseIndex={lastVisitedIndex}
-                    />
+                      return (
+                        <HouseCard
+                          key={`desktop-${currentLevel.id}-${idx}`}
+                          index={idx}
+                          amount={amount}
+                          isRobbed={isRobbed}
+                          isAdjacentLocked={isAdjacentLocked}
+                          isAlarmShaking={shakingHouseIndex === idx}
+                          isHinted={hintedIndex === idx}
+                          justLooted={justLootedIndex === idx}
+                          onSelect={handleHouseClick}
+                        />
+                      );
+                    })}
                   </div>
+
+                  <RobberSprite
+                    currentLoot={currentLoot}
+                    houseCount={currentLevel.houses.length}
+                    activeHouseIndex={lastVisitedIndex}
+                  />
                 </div>
               </div>
 
@@ -782,14 +808,14 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => {
                     soundFX.playUnloot();
                     resetStreetPlay();
                   }}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:flex-initial"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Reset Street
@@ -798,7 +824,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleHint}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:flex-initial"
                 >
                   <HelpCircle className="h-4 w-4" aria-hidden="true" />
                   Hint
@@ -808,7 +834,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleJumpToLevel(currentLevel.id + 1)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/50 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/50 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 active:scale-[0.98] dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/50 sm:flex-initial"
                   >
                     Next Level
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -818,7 +844,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCommitHeist}
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.98] dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400 sm:w-auto"
                 >
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                   Commit Heist
@@ -877,8 +903,8 @@ export default function App() {
       )}
 
       {/* Clean Persistent Footer with Powered By Kapil Branding */}
-      <footer className="border-t border-slate-200 bg-white py-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-slate-600 dark:text-slate-400">
+      <footer className="pb-safe border-t border-slate-200 bg-white pt-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-600 dark:text-slate-400 sm:px-6">
           <span className="font-semibold text-slate-900 dark:text-slate-100">Powered By Kapil</span>
           <span className="font-mono-num">
             HeistDP · {completedCount}/5 Levels · {formattedNow}

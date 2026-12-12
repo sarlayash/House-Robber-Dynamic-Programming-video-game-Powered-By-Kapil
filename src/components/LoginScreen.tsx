@@ -1,6 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { ArrowRight, Award, Moon, ShieldCheck, Sun, Volume2, VolumeX } from 'lucide-react';
 import { ThemeMode } from '../types/game';
+import { OfflineIndicator } from './OfflineIndicator';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginScreenProps {
   savedProfiles: string[];
@@ -36,40 +38,43 @@ export function LoginScreen({
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-[100dvh] flex-col justify-between bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <OfflineIndicator />
+
       {/* Top Minimal Utility Row */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
         <div className="font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           HeistDP
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden font-mono-num text-xs text-slate-500 dark:text-slate-400 sm:inline">
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <span className="hidden font-mono-num text-xs text-slate-500 dark:text-slate-400 md:inline">
             {formattedNow}
           </span>
+          <PWAInstallButton />
           <button
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute game sounds' : 'Enable game sounds'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            <span>{soundEnabled ? 'Sound On' : 'Muted'}</span>
+            <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Muted'}</span>
           </button>
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
-            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
         </div>
       </header>
 
       {/* Main Entry Grid */}
-      <main className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-8 lg:grid-cols-12">
+      <main className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-6 sm:gap-10 sm:px-6 sm:py-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
             Interactive Dynamic Programming Game · 5 Levels · Placement Readiness
@@ -131,15 +136,15 @@ export function LoginScreen({
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder="e.g., Aarav Sharma"
                   maxLength={48}
-                  autoFocus
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  autoComplete="name"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
                 {error && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
               </div>
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.99] dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
               >
                 Start Heist Campaign
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
