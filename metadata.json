@@ -1,0 +1,8 @@
+{
+  "name": "HeistDP — House Robber DSA Game",
+  "description": "Visual 2D Dynamic Programming heist game teaching the House Robber algorithm, XP progression, placement readiness insights, and PNG certification. Powered By Kapil.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
