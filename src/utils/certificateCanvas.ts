@@ -106,10 +106,10 @@ export function renderCertificateToCanvas(
   ctx.fillStyle = '#0F172A';
   ctx.font = '800 68px "Outfit", system-ui, sans-serif';
   const safeName = payload.learnerName.trim() || 'Master Strategist';
-  ctx.fillText(safeName, width / 2, 412);
+  ctx.fillText(safeName, width / 2, 412, 1220);
 
   // Underline beneath name
-  const nameWidth = Math.min(820, Math.max(360, ctx.measureText(safeName).width + 80));
+  const nameWidth = Math.min(1160, Math.max(360, ctx.measureText(safeName).width + 80));
   ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
   ctx.lineWidth = 2;
   ctx.beginPath();

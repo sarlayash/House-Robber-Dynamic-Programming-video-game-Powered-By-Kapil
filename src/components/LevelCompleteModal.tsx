@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowRight, Award, Briefcase, CheckCircle2, RotateCcw, TrendingUp, X } from 'lucide-react';
 import { DPSolution, GameLevel } from '../types/game';
 
@@ -26,6 +27,14 @@ export function LevelCompleteModal({
   onReplay,
   onClose
 }: LevelCompleteModalProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
     <div
       className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"

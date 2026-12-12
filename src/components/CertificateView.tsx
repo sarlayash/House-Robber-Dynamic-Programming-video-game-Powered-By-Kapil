@@ -34,9 +34,20 @@ export function CertificateView({ profile, formattedNow, onBackToPlay }: Certifi
   );
 
   useEffect(() => {
-    if (canvasRef.current && allCompleted) {
-      renderCertificateToCanvas(canvasRef.current, payload);
+    if (!canvasRef.current || !allCompleted) return;
+    renderCertificateToCanvas(canvasRef.current, payload);
+
+    let active = true;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (active && canvasRef.current) {
+          renderCertificateToCanvas(canvasRef.current, payload);
+        }
+      });
     }
+    return () => {
+      active = false;
+    };
   }, [allCompleted, payload]);
 
   const handleDownload = () => {

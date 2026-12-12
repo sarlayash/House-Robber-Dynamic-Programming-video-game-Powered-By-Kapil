@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   CheckCircle2,
   Coins,
@@ -13,7 +14,8 @@ import {
   Sun,
   Trash2,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import { CertificateView } from './components/CertificateView';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
@@ -292,12 +294,31 @@ export default function App() {
           currentLevel.houses[unpickedOptimal]
         }) — ${currentLevel.streetHint}`
       });
-    } else {
-      setStreetAlert({
-        type: 'hint',
-        message: currentLevel.streetHint
-      });
+      return;
     }
+
+    // If an optimal house is blocked by an adjacent suboptimal pick, point out which house to undo
+    const blockedOptimal = dpSolution.optimalIndices.find((idx) => !selectedIndices.includes(idx));
+    if (blockedOptimal !== undefined) {
+      const blocker = selectedIndices.find((picked) => Math.abs(picked - blockedOptimal) === 1);
+      if (blocker !== undefined) {
+        setHintedIndex(blockedOptimal);
+        setStreetAlert({
+          type: 'hint',
+          message: `Tactical Hint: House ${blocker + 1} ($${
+            currentLevel.houses[blocker]
+          }) is blocking optimal House ${blockedOptimal + 1} ($${
+            currentLevel.houses[blockedOptimal]
+          }). Click House ${blocker + 1} to put its loot back.`
+        });
+        return;
+      }
+    }
+
+    setStreetAlert({
+      type: 'hint',
+      message: currentLevel.streetHint
+    });
   };
 
   const handleCommitHeist = () => {
@@ -406,18 +427,18 @@ export default function App() {
 
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-8 px-6 py-4">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:gap-8 sm:px-6 sm:py-4">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => setView('play')}
-            className="whitespace-nowrap shrink-0 font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50"
+            className="whitespace-nowrap shrink-0 font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-50 sm:text-xl"
           >
             HeistDP
           </button>
 
           {/* Zone 2: Concise Single-Line Navigation Links */}
-          <nav className="flex items-center gap-6 text-sm font-medium" aria-label="Main navigation">
+          <nav className="flex items-center gap-3 text-xs font-medium sm:gap-6 sm:text-sm" aria-label="Main navigation">
             <button
               type="button"
               onClick={() => setView('play')}
@@ -458,10 +479,10 @@ export default function App() {
             <button
               type="button"
               onClick={handleLogOff}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 sm:px-3.5 sm:py-2"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Log Off
+              <span>Log Off</span>
             </button>
           </div>
         </div>
@@ -643,64 +664,62 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Street Houses Grid / Scrollable Lane */}
+                {/* Synchronized Scrollable Street Track (Houses + Robber Sidewalk) */}
                 <div className="overflow-x-auto pb-2">
                   <div
-                    className="mx-auto grid items-end gap-2 sm:gap-3"
+                    className="mx-auto w-full"
                     style={{
-                      minWidth: currentLevel.houses.length > 7 ? `${currentLevel.houses.length * 116}px` : '100%',
-                      gridTemplateColumns: `repeat(${currentLevel.houses.length}, minmax(0, 1fr))`
+                      minWidth: `${currentLevel.houses.length * 114}px`
                     }}
                   >
-                    {currentLevel.houses.map((amount, idx) => {
-                      const isRobbed = selectedIndices.includes(idx);
-                      const isAdjacentLocked =
-                        !isRobbed &&
-                        selectedIndices.some((picked) => Math.abs(picked - idx) === 1);
+                    <div
+                      className="grid items-end gap-2 sm:gap-3"
+                      style={{
+                        gridTemplateColumns: `repeat(${currentLevel.houses.length}, minmax(0, 1fr))`
+                      }}
+                    >
+                      {currentLevel.houses.map((amount, idx) => {
+                        const isRobbed = selectedIndices.includes(idx);
+                        const isAdjacentLocked =
+                          !isRobbed &&
+                          selectedIndices.some((picked) => Math.abs(picked - idx) === 1);
 
-                      return (
-                        <HouseCard
-                          key={`${currentLevel.id}-${idx}`}
-                          index={idx}
-                          amount={amount}
-                          isRobbed={isRobbed}
-                          isAdjacentLocked={isAdjacentLocked}
-                          isAlarmShaking={shakingHouseIndex === idx}
-                          isHinted={hintedIndex === idx}
-                          justLooted={justLootedIndex === idx}
-                          onSelect={handleHouseClick}
-                        />
-                      );
-                    })}
+                        return (
+                          <HouseCard
+                            key={`${currentLevel.id}-${idx}`}
+                            index={idx}
+                            amount={amount}
+                            isRobbed={isRobbed}
+                            isAdjacentLocked={isAdjacentLocked}
+                            isAlarmShaking={shakingHouseIndex === idx}
+                            isHinted={hintedIndex === idx}
+                            justLooted={justLootedIndex === idx}
+                            onSelect={handleHouseClick}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    <RobberSprite
+                      currentLoot={currentLoot}
+                      houseCount={currentLevel.houses.length}
+                      activeHouseIndex={lastVisitedIndex}
+                    />
                   </div>
-                </div>
-
-                {/* Robber Character Sidewalk Track */}
-                <div
-                  className="mx-auto overflow-x-auto"
-                  style={{
-                    minWidth: currentLevel.houses.length > 7 ? `${currentLevel.houses.length * 116}px` : '100%'
-                  }}
-                >
-                  <RobberSprite
-                    currentLoot={currentLoot}
-                    houseCount={currentLevel.houses.length}
-                    activeHouseIndex={lastVisitedIndex}
-                  />
                 </div>
               </div>
 
               {/* Paved Road Surface */}
               <div className="border-t-4 border-stone-400 bg-slate-700 px-6 py-2.5 dark:border-slate-700 dark:bg-slate-950">
                 <div className="mx-auto flex items-center justify-between gap-4">
-                  <div className="h-1 flex-1 border-b-2 border-dashed border-amber-300/60" />
+                  <div className="hidden h-1 flex-1 border-b-2 border-dashed border-amber-300/60 sm:block" />
                   <span className="font-mono-num text-[11px] font-medium text-slate-200">
                     SELECTED ROUTE:{' '}
                     {selectedIndices.length > 0
                       ? selectedIndices.map((i) => `H${i + 1}($${currentLevel.houses[i]})`).join(' + ')
                       : 'None yet'}
                   </span>
-                  <div className="h-1 flex-1 border-b-2 border-dashed border-amber-300/60" />
+                  <div className="hidden h-1 flex-1 border-b-2 border-dashed border-amber-300/60 sm:block" />
                 </div>
               </div>
             </div>
@@ -709,7 +728,7 @@ export default function App() {
             {streetAlert && (
               <div
                 role="status"
-                className={`mt-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+                className={`mt-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
                   streetAlert.type === 'alarm'
                     ? 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
                     : streetAlert.type === 'suboptimal'
@@ -717,8 +736,18 @@ export default function App() {
                       : 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
                 }`}
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="leading-snug">{streetAlert.message}</span>
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="leading-snug">{streetAlert.message}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStreetAlert(null)}
+                  aria-label="Dismiss notice"
+                  className="rounded p-1 opacity-70 transition-opacity hover:opacity-100"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             )}
 
@@ -774,6 +803,17 @@ export default function App() {
                   <HelpCircle className="h-4 w-4" aria-hidden="true" />
                   Hint
                 </button>
+
+                {isCurrentLevelSolved && currentLevel.id < GAME_LEVELS.length && (
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToLevel(currentLevel.id + 1)}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/50 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                  >
+                    Next Level
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
 
                 <button
                   type="button"
